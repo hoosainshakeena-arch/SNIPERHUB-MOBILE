@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>SNIPERHUB | AI Scanner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding-bottom:80px}
+header{padding:22px 18px;background:#101a2c;border-bottom:1px solid #26364e}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#55aaff}
+.sub{font-size:10px;color:#8ba5c5;letter-spacing:2px;margin-top:5px}
+main{padding:16px;max-width:850px;margin:auto}
+h2{font-size:17px;margin:22px 0 12px}
+.status{color:#ffbf55;font-size:12px}
+.card{background:#111d30;border:1px solid #24364e;border-radius:13px;padding:16px;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+button,select{background:#1b2b43;color:white;border:1px solid #354b67;border-radius:9px;padding:13px;font-size:14px}
+button{cursor:pointer}
+button.active{background:#1265ad;border-color:#57b4ff}
+select{width:100%;margin:7px 0 13px}
+.primary{background:#147bd0;border:0;width:100%;font-weight:bold;padding:16px}
+.muted{color:#91a5c0;font-size:12px}
+.metric{font-size:25px;font-weight:bold;margin-top:8px}
+.blue{color:#58b4ff}
+.green{color:#38d99b}
+.red{color:#ff7777}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101a2c;border-top:1px solid #26364e;display:flex;justify-content:space-around;padding:13px 4px}
+nav button{background:none;border:0;padding:8px;color:#9aacc5;font-size:11px}
+nav button.active{color:#55b4ff}
+canvas{width:100%;height:210px;display:block}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🎯 SNIPERHUB</div>
+ <div class="sub">AI TRADING INTELLIGENCE</div>
+</header>
+<main>
+ <div class="card">
+  <div class="status">● NEW INDEPENDENT SCANNER</div>
+  <h2>Market Scanner</h2>
+  <p class="muted">Select your market and trading pair.</p>
+  <div class="grid" id="markets">
+   <button class="active" onclick="market('Forex',this)">Forex</button>
+   <button onclick="market('Gold',this)">Gold</button>
+   <button onclick="market('Indices',this)">Indices</button>
+   <button onclick="market('Crypto',this)">Crypto</button>
+  </div>
+  <h2>Trading Pair</h2>
+  <select id="pair">
+   <option>EURUSD</option>
+   <option>GBPUSD</option>
+   <option>USDJPY</option>
+  </select>
+  <h2>Timeframe</h2>
+  <select id="timeframe">
+   <option>1 Minute</option>
+   <option>5 Minutes</option>
+   <option selected>15 Minutes</option>
+   <option>30 Minutes</option>
+   <option>1 Hour</option>
+   <option>4 Hours</option>
+   <option>Daily</option>
+  </select>
+  <button class="primary" onclick="scan()">START CHART SCAN</button>
+ </div>
+
+ <h2>Price Chart</h2>
+ <div class="card">
+  <div class="muted" id="chartname">EURUSD · 15 MIN</div>
+  <canvas id="chart"></canvas>
+  <div class="muted">Illustrative chart — live data not connected</div>
+ </div>
+
+ <h2>Trading Signals</h2>
+ <div class="grid">
+  <div class="card">
+   <div class="muted">BUY SIGNALS</div>
+   <div class="metric green">--</div>
+  </div>
+  <div class="card">
+   <div class="muted">SELL SIGNALS</div>
+   <div class="metric red">--</div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>AI Analysis</h2>
+  <p id="result" class="muted">Waiting for scanner connection.</p>
+  <div class="muted">Entry: --</div>
+  <div class="muted">Stop Loss: --</div>
+  <div class="muted">Take Profit: --</div>
+ </div>
+
+ <h2>Technical Indicators</h2>
+ <div class="card">
+  <p>RSI <span class="blue">--</span></p>
+  <p>MACD <span class="blue">--</span></p>
+  <p>EMA 50 <span class="blue">--</span></p>
+  <p>EMA 200 <span class="blue">--</span></p>
+ </div>
+
+ <div class="card">
+  <h2>Market News</h2>
+  <p class="muted">News API connection pending.</p>
+ </div>
+</main>
+<nav>
+ <button class="active">⌖ Scanner</button>
+ <button onclick="document.querySelector('#chart').scrollIntoView()">▥ Charts</button>
+ <button onclick="document.querySelector('#result').scrollIntoView()">⚡ Signals</button>
+ <button onclick="document.querySelector('main .card:last-child').scrollIntoView()">▤ News</button>
+</nav>
+<script>
+const pairs={
+ Forex:['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD'],
+ Gold:['XAUUSD','XAGUSD'],
+ Indices:['US30','NAS100','SPX500','GER40'],
+ Crypto:['BTCUSD','ETHUSD','SOLUSD']
+};
+function market(name,button){
+ document.querySelectorAll('#markets button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ document.getElementById('pair').innerHTML=pairs[name].map(p=>`<option>${p}</option>`).join('');
+ document.getElementById('chartname').textContent=pairs[name][0]+' · 15 MIN';
+}
+function scan(){
+ const pair=document.getElementById('pair').value;
+ const tf=document.getElementById('timeframe').value;
+ document.getElementById('chartname').textContent=pair+' · '+tf.toUpperCase();
+ document.getElementById('result').textContent='Scanner configured for '+pair+'. Live market data and AI backend must be connected before real signals can be generated.';
+ drawChart();
+}
+function drawChart(){
+ const c=document.getElementById('chart');
+ const ctx=c.getContext('2d');
+ const w=c.width=c.clientWidth*devicePixelRatio;
+ const h=c.height=210*devicePixelRatio;
+ ctx.scale(devicePixelRatio,devicePixelRatio);
+ const width=c.clientWidth,height=210;
+ ctx.clearRect(0,0,width,height);
+ for(let y=30;y<height;y+=40){
+ ctx.strokeStyle='#26364e';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();
+ }
+ let price=105;
+ for(let x=12;x<width-10;x+=13){
+ let open=price;price+=Math.random()*24-12;
+ let close=price;
+ let top=Math.min(open,close),bottom=Math.max(open,close);
+ let up=close<open;
+ ctx.strokeStyle=up?'#ff7777':'#38d99b';
+ ctx.fillStyle=ctx.strokeStyle;
+ ctx.beginPath();ctx.moveTo(x+4,top-7);ctx.lineTo(x+4,bottom+7);ctx.stroke();
+ ctx.fillRect(x,top,8,Math.max(3,bottom-top));
+ }
+}
+window.addEventListener('resize',drawChart);
+drawChart();
+</script>
+</body>
+</html>
